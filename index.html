@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동그라미 잡기</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #1e1e2e; color: #fff; text-align: center; user-select: none; }
+  h1 { margin: 16px 0 4px; }
+  #info { font-size: 20px; margin-bottom: 8px; }
+  #board { position: relative; width: min(600px, 92vw); height: 400px; margin: 0 auto; background: #2a2a3d; border-radius: 12px; overflow: hidden; }
+  #dot { position: absolute; width: 50px; height: 50px; border-radius: 50%; background: #ff6b6b; cursor: pointer; display: none; }
+  button { margin-top: 14px; padding: 10px 28px; font-size: 18px; border: none; border-radius: 8px; background: #6bcb77; color: #1e1e2e; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>🔴 동그라미 잡기</h1>
+  <div id="info">점수: <b id="score">0</b> &nbsp; 남은 시간: <b id="time">20</b>초</div>
+  <div id="board"><div id="dot"></div></div>
+  <button id="start">시작</button>
+
+<script>
+  const board = document.getElementById('board');
+  const dot = document.getElementById('dot');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const startBtn = document.getElementById('start');
+  let score = 0, time = 20, timer = null;
+
+  function moveDot() {
+    const size = Math.max(20, 50 - score * 1.5); // 점수가 오를수록 작아짐
+    dot.style.width = dot.style.height = size + 'px';
+    dot.style.left = Math.random() * (board.clientWidth - size) + 'px';
+    dot.style.top = Math.random() * (board.clientHeight - size) + 'px';
+  }
+
+  dot.addEventListener('click', () => {
+    score++;
+    scoreEl.textContent = score;
+    moveDot();
+  });
+
+  startBtn.addEventListener('click', () => {
+    score = 0; time = 20;
+    scoreEl.textContent = score; timeEl.textContent = time;
+    dot.style.display = 'block';
+    startBtn.disabled = true;
+    moveDot();
+    clearInterval(timer);
+    timer = setInterval(() => {
+      time--;
+      timeEl.textContent = time;
+      if (time <= 0) {
+        clearInterval(timer);
+        dot.style.display = 'none';
+        startBtn.disabled = false;
+        startBtn.textContent = '다시 하기';
+        alert('끝! 점수: ' + score + '점');
+      }
+    }, 1000);
+  });
+</script>
+</body>
+</html>
